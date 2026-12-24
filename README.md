@@ -2,6 +2,8 @@
 
 > **Quilt on the GPU.** Metal is Apple's shader language — the language that runs on every iPhone, iPad, and Mac GPU. It's a language for parallel computation, with `kernel` functions, `buffer`s, and a `threadgroup` model. When you express the Quilt cell model in Metal, the cells stop being nodes in a graph and become *buffers* on a GPU. The formulas are *kernels* that run in parallel. The reactive engine is a *command buffer*.
 
+> **Status:** this repo is a design essay. There is no Metal code here yet, only the sketches below, and they have not been compiled or run.
+
 <p align="center">
   <img src="assets/splash.png" alt="quilt-metal: cells are inherently parallel, the GPU is the natural runtime" width="800">
 </p>
@@ -15,7 +17,6 @@
 </p>
 
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](./LICENSE)
-[![version](https://img.shields.io/badge/version-0.1.0-orange.svg)](./Package.swift)
 [![metal](https://img.shields.io/badge/language-Metal%20Shading%20Language-red.svg)](https://developer.apple.com/metal)
 [![gpu](https://img.shields.io/badge/GPU--native-brightgreen.svg)](#)
 [![apple](https://img.shields.io/badge/Apple--silicon--optimized-blueviolet.svg)](#)
@@ -30,7 +31,7 @@ Metal is a language for writing code that runs on thousands of cores at once. It
 
 When you express Quilt in Metal, you discover something profound: **cells are inherently parallel.** The reactive engine walks a graph, but each formula evaluation is independent. The GPU is the natural runtime. The cell model was always a GPU program; we just didn't know it.
 
-This repo is the polyformalism port of Quilt to Metal. The same model, expressed in the language that runs on every Apple device's GPU. The polyformalism insight: **cells are inherently parallel. The GPU is the natural runtime.**
+This repo is the design for a polyformalism port of Quilt to Metal. The same model, expressed in the language that runs on every Apple device's GPU. The polyformalism insight: **cells are inherently parallel. The GPU is the natural runtime.**
 
 ## ✦ The philosophy
 
@@ -169,7 +170,7 @@ The polyformalism insight: *the cell value is a vector; the formula is SIMD*.
 
 A Metal program has two parts: the host code (Swift or C++) that sets up the buffers and dispatches the kernels, and the device code (the kernels themselves) that runs on the GPU. The cell model has to be expressed in both.
 
-**Workaround:** Use Swift (or Objective-C) for the host code. The `@Quilt/Metal` package provides the host-side API. The Metal Shading Language (.metal) files provide the device-side kernels.
+**Workaround:** Use Swift (or Objective-C) for the host code. A host package would provide the host-side API (none is written yet); Metal Shading Language (.metal) files would provide the device-side kernels.
 
 **Insight gained:** the cell model is split across two languages. The polyformalism insight: *the cell model is not a single-language thing; it's a model that crosses the host-device boundary*.
 
@@ -199,7 +200,7 @@ A Metal kernel cannot recursively call itself. A formula cannot directly call an
 
 ## ✦ Deeper understanding
 
-After implementing Quilt in Metal, the following insights emerge:
+From thinking Quilt through in Metal, the following insights emerge:
 
 1. **Cells are inherently parallel.** Every cell evaluation is independent. The polyformalism insight: *the cell model is parallel; the GPU is the natural runtime*.
 
@@ -251,6 +252,8 @@ If you've ever wanted a reactive engine that runs on the GPU. If you've ever wan
 This is for you.
 
 Metal is the language that says: the cell model is parallel. The GPU is the natural runtime. The polyformalism insight: *cells are buffers. Formulas are kernels. The reactive engine is a command buffer. The thread is the cell. The cell is the thread.*
+
+For Quilt code that runs today, see [quilt](https://github.com/SuperInstance/quilt).
 
 ## ✦ License
 
